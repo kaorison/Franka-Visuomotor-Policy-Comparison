@@ -1,0 +1,66 @@
+<mujoco model="franka_visuomotor_pick_place">
+  <include file="assets/franka_emika_panda/panda.xml"/>
+  <compiler angle="radian" meshdir="assets/franka_emika_panda/assets" autolimits="true"/>
+
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10"/>
+
+  <visual>
+    <headlight diffuse="0.45 0.45 0.45" ambient="0.28 0.28 0.28" specular="0.08 0.08 0.08"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="135" elevation="-25" offwidth="640" offheight="480"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.88 0.92 0.96" rgb2="0.65 0.72 0.80" width="512" height="512"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+             rgb1="0.85 0.87 0.90" rgb2="0.78 0.81 0.85" markrgb="0.7 0.7 0.7" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="6 6" reflectance="0.08"/>
+    <material name="table_mat" rgba="0.93 0.91 0.87 1" roughness="0.6" specular="0.1"/>
+    <material name="tray_mat" rgba="0.16 0.62 0.42 1" roughness="0.5"/>
+    <material name="tray_rim_mat" rgba="0.12 0.48 0.32 1" roughness="0.5"/>
+    <material name="red_cube_mat" rgba="0.88 0.18 0.18 1" roughness="0.35"/>
+    <material name="blue_cube_mat" rgba="0.16 0.42 0.90 1" roughness="0.35"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.5 0.0 1.8" dir="0 0 -1" directional="true" diffuse="0.50 0.50 0.50"/>
+    <light pos="1.0 0.6 1.2" dir="-0.5 -0.3 -0.8" directional="true" diffuse="0.22 0.22 0.22"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- 工作桌面（干净浅灰磨砂工作垫，避免与 floor Z-fighting） -->
+    <body name="workspace_mat" pos="0.50 0.0 0.0">
+      <geom name="workspace_pad" type="box" size="0.34 0.36 0.003" pos="0 0 0.001"
+            material="table_mat" contype="1" conaffinity="1" friction="1.2 0.005 0.0001"/>
+    </body>
+
+    <!-- 绿色目标放置托盘（位于桌面左侧偏前） -->
+    <body name="target_tray" pos="0.48 0.21 0.004">
+      <geom name="tray_base" type="box" size="0.075 0.075 0.005" pos="0 0 0.005"
+            material="tray_mat" friction="1.5 0.01 0.001"/>
+      <geom name="tray_rim_n" type="box" size="0.075 0.005 0.012" pos="0 0.070 0.012" material="tray_rim_mat"/>
+      <geom name="tray_rim_s" type="box" size="0.075 0.005 0.012" pos="0 -0.070 0.012" material="tray_rim_mat"/>
+      <geom name="tray_rim_e" type="box" size="0.005 0.075 0.012" pos="0.070 0 0.012" material="tray_rim_mat"/>
+      <geom name="tray_rim_w" type="box" size="0.005 0.075 0.012" pos="-0.070 0 0.012" material="tray_rim_mat"/>
+      <site name="tray_center" pos="0 0 0.014" size="0.006" rgba="0.1 0.9 0.3 0.0"/>
+    </body>
+
+    <!-- 红色目标方块 (3.8cm 边长，condim=4 启用扭转摩擦，稳定夹持) -->
+    <body name="red_cube" pos="0.46 -0.10 0.024">
+      <freejoint name="red_cube_joint"/>
+      <geom name="red_cube_geom" type="box" size="0.019 0.019 0.019" mass="0.05"
+            condim="4" material="red_cube_mat" friction="2.5 0.05 0.005"
+            solimp="0.98 0.995 0.001" solref="0.006 1"/>
+    </body>
+
+    <!-- 蓝色目标方块 (3.8cm 边长) -->
+    <body name="blue_cube" pos="0.56 -0.02 0.024">
+      <freejoint name="blue_cube_joint"/>
+      <geom name="blue_cube_geom" type="box" size="0.019 0.019 0.019" mass="0.05"
+            condim="4" material="blue_cube_mat" friction="2.5 0.05 0.005"
+            solimp="0.98 0.995 0.001" solref="0.006 1"/>
+    </body>
+
+    <!-- 第三人称视觉相机（完整清晰覆盖 Franka 机械臂、双色方块与绿色托盘） -->
+    <camera name="front_cam" pos="1.24 -0.34 0.66" xyaxes="0.34 0.94 0.0 -0.45 0.16 0.88" fovy="44"/>
+  </worldbody>
+</mujoco>

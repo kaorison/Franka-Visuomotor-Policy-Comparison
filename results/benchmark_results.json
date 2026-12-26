@@ -1,0 +1,41 @@
+{
+  "bc_mlp": {
+    "train_secs": 681.5,
+    "final_loss": 0.001619,
+    "eval": {
+      "total_success_rate": 87.5,
+      "red_success_rate": 85.0,
+      "blue_success_rate": 90.0,
+      "total_success": 35,
+      "num_episodes": 40,
+      "avg_success_steps": 63.7,
+      "avg_infer_ms": 1.81
+    }
+  },
+  "diffusion": {
+    "train_secs": 820.0,
+    "final_loss": 0.005875,
+    "eval": {
+      "total_success_rate": 82.5,
+      "red_success_rate": 75.0,
+      "blue_success_rate": 90.0,
+      "total_success": 33,
+      "num_episodes": 40,
+      "avg_success_steps": 63.4,
+      "avg_infer_ms": 38.1
+    }
+  },
+  "flow_matching": {
+    "train_secs": 1005.7,
+    "final_loss": 0.010359,
+    "eval": {
+      "total_success_rate": 92.5,
+      "red_success_rate": 90.0,
+      "blue_success_rate": 95.0,
+      "total_success": 37,
+      "num_episodes": 40,
+      "avg_success_steps": 65.2,
+      "avg_infer_ms": 32.39
+    }
+  }
+}
